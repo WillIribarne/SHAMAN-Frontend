@@ -1,22 +1,28 @@
 {
-  "name": "proyecto-sin-nombre-frontend",
+  "name": "shaman-frontend",
+  "private": true,
   "version": "1.0.0",
-  "description": "",
-  "homepage": "https://github.com/WillIribarne/proyecto-sin-nombre-Frontend#readme",
-  "bugs": {
-    "url": "https://github.com/WillIribarne/proyecto-sin-nombre-Frontend/issues"
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  },
+  "description": "SPA de SHAMANapp (React + Vite) que consume la API REST del backend",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WillIribarne/proyecto-sin-nombre-Frontend.git"
+    "url": "git+https://github.com/WillIribarne/SHAMAN-Frontend.git"
   },
-  "license": "ISC",
-  "author": "",
-  "type": "module",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "devstart": "node --watch src/index",
-    "start": "node src/index"
+  "engines": {
+    "node": ">=20.19.0"
   }
 }
