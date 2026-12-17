@@ -4,7 +4,7 @@ export default function Cargando() {
     <div className="loader">
       <div className="spinner"></div>
       <p>Cargando...</p>
-      <small>Si el servidor estaba inactivo, la primera carga puede tardar hasta un minuto.</small>
+      <small>Nota: la primera carga puede tardar hasta un minuto.</small>
     </div>
   );
 }

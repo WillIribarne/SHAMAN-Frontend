@@ -10,6 +10,7 @@ import { NOMBRE_ESTADO } from '../utils/constantes.js';
 import Cargando from '../components/Cargando.jsx';
 import MensajeError from '../components/MensajeError.jsx';
 import NombreUsuario from '../components/NombreUsuario.jsx';
+import NombreLugar from '../components/NombreLugar.jsx';
 import NoEncontrado from './NoEncontrado.jsx';
 
 export default function PartidoDetalle() {
@@ -130,7 +131,7 @@ export default function PartidoDetalle() {
         </div>
         <div className="tarjeta__cuerpo">
           <p><strong>Fecha:</strong> {formatearFecha(partido.fecha_horario)} a las {formatearHora(partido.fecha_horario)} hs</p>
-          <p><strong>Lugar:</strong> <NombreUsuario id={partido.lugar} conLink /></p>
+          <p><strong>Lugar:</strong> <Link to={'/usuarios/' + partido.lugar}><NombreLugar id={partido.lugar} /></Link></p>
           <p><strong>Organiza:</strong> <NombreUsuario id={partido.creador} conLink /></p>
           <p><strong>Acceso:</strong> {partido.accesibilidad === 'privado' ? '🔒 Privado' : '🌐 Público'}</p>
 

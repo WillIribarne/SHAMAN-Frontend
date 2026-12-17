@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import NombreUsuario from './NombreUsuario.jsx';
+import NombreLugar from './NombreLugar.jsx';
 import { formatearFecha, formatearHora } from '../utils/formato.js';
 import { NOMBRE_ESTADO } from '../utils/constantes.js';
 
@@ -21,7 +21,7 @@ export default function FilaPartido({ partido }) {
           <span>Equipo 2 ({partido.jugadores_equipo2.length}/{tamanio})</span>
         </div>
         <div className="fila-partido__lugar">
-          📍 <NombreUsuario id={partido.lugar} /> · Fútbol {tamanio}
+          📍 <NombreLugar id={partido.lugar} /> · Fútbol {tamanio}
           {partido.accesibilidad === 'privado' && ' · 🔒 Privado'}
         </div>
       </div>

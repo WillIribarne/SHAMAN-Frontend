@@ -1,14 +1,13 @@
 import { useContext, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext.jsx';
-import { obtenerPartido, obtenerPartidos, crearPartido, modificarPartido } from '../services/partidoService.js';
+import { obtenerPartido, crearPartido, modificarPartido } from '../services/partidoService.js';
+import { obtenerLugares } from '../services/usuarioService.js';
 import { validarPartido, hayErrores } from '../utils/validaciones.js';
 import { fechaParaInput } from '../utils/formato.js';
 import { TAMANIOS } from '../utils/constantes.js';
 import Cargando from '../components/Cargando.jsx';
 import MensajeError from '../components/MensajeError.jsx';
-import NombreUsuario from '../components/NombreUsuario.jsx';
-import BuscarUsuarioPorId from '../components/BuscarUsuarioPorId.jsx';
 import AccesoDenegado from './AccesoDenegado.jsx';
 import NoEncontrado from './NoEncontrado.jsx';
 
@@ -27,7 +26,7 @@ export default function PartidoFormulario() {
     accesibilidad: 'publico',
   });
   const [creador, setCreador] = useState(null);        // creador del partido (en edición)
-  const [lugaresConocidos, setLugaresConocidos] = useState([]);
+  const [lugares, setLugares] = useState([]);           // lugares para elegir en el select
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(null);
   const [errores, setErrores] = useState({});
@@ -40,10 +39,8 @@ export default function PartidoFormulario() {
 
   async function cargarDatos() {
     try {
-      // La API no tiene un listado de lugares: se ofrecen los que ya tienen partidos.
-      // new Set(...) quita los repetidos.
-      const partidos = await obtenerPartidos();
-      setLugaresConocidos([...new Set(partidos.map((p) => p.lugar))]);
+      const listaLugares = await obtenerLugares();
+      setLugares(listaLugares);
 
       // En edición, se cargan los datos actuales del partido en el formulario
       if (esEdicion) {
@@ -74,25 +71,27 @@ export default function PartidoFormulario() {
   async function enviar(e) {
     e.preventDefault();
 
-    const erroresEncontrados = validarPartido(datos);
-    setErrores(erroresEncontrados);
-    if (hayErrores(erroresEncontrados)) return;
-
-    const cuerpo = {
-      fecha_horario: new Date(datos.fecha_horario).toISOString(), // hora local → formato del backend
-      lugar: datos.lugar,
-      jugadores_por_equipo: Number(datos.jugadores_por_equipo),
-      accesibilidad: datos.accesibilidad,
-    };
+    // Al crear se validan todos los campos. Al editar no hace falta: solo se manda el acceso.
+    if (!esEdicion) {
+      const erroresEncontrados = validarPartido(datos);
+      setErrores(erroresEncontrados);
+      if (hayErrores(erroresEncontrados)) return;
+    }
 
     setEnviando(true);
     setError(null);
     try {
       let partido;
       if (esEdicion) {
-        partido = await modificarPartido(id, cuerpo);
+        // Una vez creado, solo se puede cambiar el acceso (lo demás lo aprobó el lugar)
+        partido = await modificarPartido(id, { accesibilidad: datos.accesibilidad });
       } else {
-        partido = await crearPartido(cuerpo);
+        partido = await crearPartido({
+          fecha_horario: new Date(datos.fecha_horario).toISOString(), // hora local → formato del backend
+          lugar: datos.lugar,
+          jugadores_por_equipo: Number(datos.jugadores_por_equipo),
+          accesibilidad: datos.accesibilidad,
+        });
       }
       navigate('/partidos/' + partido._id);
     } catch (err) {
@@ -109,18 +108,24 @@ export default function PartidoFormulario() {
           {!esEdicion && (
             <div className="alerta alerta--info">El partido queda pendiente hasta que el lugar lo apruebe.</div>
           )}
+          {esEdicion && (
+            <div className="alerta alerta--info">
+              Solo se puede cambiar el acceso. La fecha, el lugar y la cantidad de jugadores no se pueden
+              modificar: para cambiarlos, eliminá el partido y creá otro.
+            </div>
+          )}
           {error && <MensajeError error={error} />}
 
           <form className="form" onSubmit={enviar}>
             <div className="campo">
               <label>Fecha y hora</label>
-              <input type="datetime-local" name="fecha_horario" value={datos.fecha_horario} onChange={cambiar} />
+              <input type="datetime-local" name="fecha_horario" value={datos.fecha_horario} onChange={cambiar} disabled={esEdicion} />
               {errores.fecha_horario && <span className="campo__error">{errores.fecha_horario}</span>}
             </div>
 
             <div className="campo">
               <label>Jugadores por equipo</label>
-              <select name="jugadores_por_equipo" value={datos.jugadores_por_equipo} onChange={cambiar}>
+              <select name="jugadores_por_equipo" value={datos.jugadores_por_equipo} onChange={cambiar} disabled={esEdicion}>
                 {TAMANIOS.map((t) => (
                   <option key={t} value={t}>Fútbol {t}</option>
                 ))}
@@ -129,30 +134,13 @@ export default function PartidoFormulario() {
 
             <div className="campo">
               <label>Lugar</label>
-              {datos.lugar ? (
-                <p>
-                  Elegido: <strong><NombreUsuario id={datos.lugar} /></strong>{' '}
-                  <button type="button" className="boton boton--chico boton--secundario"
-                    onClick={() => setDatos({ ...datos, lugar: '' })}>
-                    Cambiar
-                  </button>
-                </p>
-              ) : (
-                <>
-                  {lugaresConocidos.length > 0 && <span className="campo__ayuda">Lugares con partidos:</span>}
-                  <div className="acciones">
-                    {lugaresConocidos.map((idLugar) => (
-                      <button type="button" key={idLugar} className="boton boton--chico boton--secundario"
-                        onClick={() => setDatos({ ...datos, lugar: idLugar })}>
-                        <NombreUsuario id={idLugar} />
-                      </button>
-                    ))}
-                  </div>
-                  <span className="campo__ayuda">O ingresá el ID del lugar (lo ve en su perfil):</span>
-                  <BuscarUsuarioPorId tipo="lugar" textoBoton="Usar"
-                    onEncontrado={(lugar) => setDatos({ ...datos, lugar: lugar._id })} />
-                </>
-              )}
+              <select name="lugar" value={datos.lugar} onChange={cambiar} disabled={esEdicion}>
+                <option value="">Elegí un lugar</option>
+                {lugares.map((lugar) => (
+                  <option key={lugar._id} value={lugar._id}>{lugar.nombre}</option>
+                ))}
+              </select>
+              {lugares.length === 0 && <span className="campo__ayuda">Todavía no hay lugares registrados.</span>}
               {errores.lugar && <span className="campo__error">{errores.lugar}</span>}
             </div>
 

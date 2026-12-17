@@ -23,6 +23,21 @@ export function obtenerUsuarios() {
   return pedir('/usuarios');
 }
 
+export function obtenerLugares() {
+  return pedir('/usuarios/lugares');
+}
+
+// Para mostrar el nombre del lugar en cada partido de la lista. Se guarda el pedido (la promesa)
+// y no el resultado, para que si 10 filas lo piden a la vez se haga un solo pedido al backend.
+let lugaresGuardados = null;
+
+export function obtenerLugaresGuardados() {
+  if (!lugaresGuardados) {
+    lugaresGuardados = obtenerLugares();
+  }
+  return lugaresGuardados;
+}
+
 export function obtenerUsuario(id) {
   return pedir('/usuarios/' + id);
 }
